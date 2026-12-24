@@ -20,7 +20,7 @@ jobs:
           python-version: '3.12'
       - name: Check Python syntax
         run: python -m py_compile stream_clipper/app.py stream_clipper/clipper.py
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
