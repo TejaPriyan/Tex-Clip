@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Node / Frontend build artifacts
+stream_clipper/frontend/node_modules/
+stream_clipper/web_dist/
+*.log
+npm-debug.log*
+
+# Generated media, uploads, caches & secrets (never commit!)
+stream_clipper/output/
+stream_clipper/cookies.txt
+cookies.txt
+.env
+.env.*
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.m4a
+*.zip
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
