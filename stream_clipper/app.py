@@ -27,7 +27,16 @@ IS_CLOUD = bool(os.environ.get("PORT") or os.environ.get("TEXCLIP_PUBLIC"))
 HOST = os.environ.get("HOST", "0.0.0.0" if IS_CLOUD else "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8765"))
 BASE_DIR = Path(__file__).resolve().parent
-OUT = BASE_DIR / "output"
+_DEFAULT_OUT = BASE_DIR / "output"
+try:
+    _DEFAULT_OUT.mkdir(parents=True, exist_ok=True)
+    _probe_w = _DEFAULT_OUT / ".write_test"
+    _probe_w.write_text("ok", encoding="utf-8")
+    _probe_w.unlink(missing_ok=True)
+    OUT = _DEFAULT_OUT
+except Exception:
+    OUT = Path("/tmp/texclip_output")
+    OUT.mkdir(parents=True, exist_ok=True)
 UPLOADS_DIR = OUT / "_uploads"
 BRANDING_DIR = BASE_DIR / "branding"
 FONTS_DIR = BASE_DIR / "fonts"
