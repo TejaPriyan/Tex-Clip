@@ -12,10 +12,18 @@ export function Navbar({
   onPrefsChange,
   onOpenFolder,
   isCloud = false,
+  engineConnected = true,
+  engineUrl = '',
+  onSaveEngineUrl,
   isRunning,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [urlDraft, setUrlDraft] = useState(engineUrl);
   const popRef = useRef(null);
+
+  useEffect(() => {
+    setUrlDraft(engineUrl);
+  }, [engineUrl]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -218,7 +226,7 @@ export function Navbar({
                   </div>
                 </div>
 
-                {!isCloud && (
+                {!isCloud && engineConnected && (
                   <div style={{ paddingTop: 10, borderTop: '1px solid var(--border)' }}>
                     <button
                       type="button"
@@ -232,6 +240,36 @@ export function Navbar({
                       <FolderOpen size={14} />
                       <span>Open Downloads Folder</span>
                     </button>
+                  </div>
+                )}
+
+                {(!engineConnected || engineUrl) && (
+                  <div style={{ paddingTop: 10, borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 7 }}>
+                    <label className="field-label" htmlFor="pref-engine-url" style={{ marginBottom: 0 }}>
+                      <span>Processing engine URL</span>
+                      <span style={{ color: engineConnected ? 'var(--good)' : 'var(--accent)', fontSize: 11 }}>
+                        {engineConnected ? 'Connected' : 'Not connected'}
+                      </span>
+                    </label>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <input
+                        id="pref-engine-url"
+                        name="engineUrl"
+                        className="input"
+                        style={{ padding: '7px 9px', fontSize: 12 }}
+                        placeholder="http://127.0.0.1:8765"
+                        value={urlDraft}
+                        onChange={(e) => setUrlDraft(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ padding: '6px 10px', fontSize: 12 }}
+                        onClick={() => onSaveEngineUrl && onSaveEngineUrl(urlDraft)}
+                      >
+                        Connect
+                      </button>
+                    </div>
                   </div>
                 )}
               </motion.div>

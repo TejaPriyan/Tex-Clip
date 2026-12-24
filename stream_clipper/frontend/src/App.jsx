@@ -3,7 +3,10 @@ import { motion, AnimatePresence } from 'motion/react';
 import { CheckCircle2, AlertCircle, Sparkles } from 'lucide-react';
 import { DEFAULT_PREFS, PREFS_KEY, isValidUrlOrVideo } from './constants';
 import {
+  BUNDLED_STATIC_FONTS,
   fetchSystem,
+  getApiBase,
+  setApiBase,
   registerFontFaces,
   probeSource,
   uploadVideoFile,
@@ -37,10 +40,12 @@ export default function App() {
     }
   });
 
-  const [fonts, setFonts] = useState([]);
+  const [fonts, setFonts] = useState(BUNDLED_STATIC_FONTS);
   const [bgmTracks, setBgmTracks] = useState([]);
   const [sessions, setSessions] = useState([]);
   const [isCloud, setIsCloud] = useState(false);
+  const [engineConnected, setEngineConnected] = useState(true);
+  const [engineUrl, setEngineUrl] = useState(() => getApiBase());
 
   // Single clean video source state
   const [urlInput, setUrlInput] = useState('');
@@ -81,26 +86,42 @@ export default function App() {
     }
   }, [theme]);
 
+  const hydrateBackend = useCallback(async (silent = true) => {
+    try {
+      const sys = await fetchSystem();
+      const flist = sys.fonts?.length ? sys.fonts : BUNDLED_STATIC_FONTS;
+      setFonts(flist);
+      setBgmTracks(sys.bgm || []);
+      setSessions(sys.sessions || []);
+      setIsCloud(Boolean(sys.is_cloud));
+      setEngineConnected(true);
+      await registerFontFaces(flist);
+      return true;
+    } catch {
+      setEngineConnected(false);
+      setFonts(BUNDLED_STATIC_FONTS);
+      await registerFontFaces(BUNDLED_STATIC_FONTS);
+      if (!silent) {
+        pushToast('Could not connect to processing engine at that URL.', 'error');
+      }
+      return false;
+    }
+  }, [pushToast]);
+
   useEffect(() => {
-    let alive = true;
-    fetchSystem()
-      .then(async (sys) => {
-        if (!alive) return;
-        const flist = sys.fonts || [];
-        setFonts(flist);
-        setBgmTracks(sys.bgm || []);
-        setSessions(sys.sessions || []);
-        setIsCloud(Boolean(sys.is_cloud));
-        await registerFontFaces(flist);
-      })
-      .catch(() => {
-        pushToast('Unable to reach local server. Start Tex Clip with run.bat.', 'error');
-      });
+    hydrateBackend(true);
     return () => {
-      alive = false;
       if (pollRef.current) clearInterval(pollRef.current);
     };
-  }, [pushToast]);
+  }, [hydrateBackend]);
+
+  const handleSaveEngineUrl = async (nextUrl) => {
+    const clean = setApiBase(nextUrl);
+    setEngineUrl(clean);
+    const ok = await hydrateBackend(false);
+    if (ok) pushToast('Connected to Tex Clip engine!', 'success');
+    return ok;
+  };
 
   const updatePrefs = (delta) => {
     setPrefs((prev) => {
@@ -203,6 +224,12 @@ export default function App() {
     const check = isValidUrlOrVideo(urlInput);
     if (!check.ok) {
       setInputError(check.reason);
+      return;
+    }
+    if (!engineConnected) {
+      setInputError(
+        'Connect your Tex Clip processing engine first: open Preferences (top-right) and enter your server URL (or run python app.py locally on http://127.0.0.1:8765).'
+      );
       return;
     }
     setInputError('');
@@ -358,6 +385,9 @@ export default function App() {
           onPrefsChange={updatePrefs}
           onOpenFolder={() => openOutputFolder(activeJobId)}
           isCloud={isCloud}
+          engineConnected={engineConnected}
+          engineUrl={engineUrl}
+          onSaveEngineUrl={handleSaveEngineUrl}
           isRunning={isRunning}
         />
 

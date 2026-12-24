@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Download, SlidersHorizontal, Copy, Check, Clock, Sparkles } from 'lucide-react';
 import { cleanClipTitle } from '../constants';
-import { copyToClipboard } from '../utils/api';
+import { apiUrl, copyToClipboard } from '../utils/api';
 
 export function PreviewModal({
   clip,
@@ -68,10 +68,10 @@ export function PreviewModal({
             <div className="preview-video-pane">
               <video
                 key={`${clip.file}-${cacheBuster || 0}`}
-                src={`/files/${jobId}/${clip.file}${cacheBuster ? `?v=${cacheBuster}` : ''}`}
+                src={apiUrl(`/files/${jobId}/${clip.file}${cacheBuster ? `?v=${cacheBuster}` : ''}`)}
                 poster={
                   clip.thumb
-                    ? `/files/${jobId}/${clip.thumb}${cacheBuster ? `?v=${cacheBuster}` : ''}`
+                    ? apiUrl(`/files/${jobId}/${clip.thumb}${cacheBuster ? `?v=${cacheBuster}` : ''}`)
                     : undefined
                 }
                 controls
@@ -177,7 +177,7 @@ export function PreviewModal({
                     </button>
                   )}
                   <a
-                    href={`/files/${jobId}/${clip.file}?dl=1`}
+                    href={apiUrl(`/files/${jobId}/${clip.file}?dl=1`)}
                     download
                     className="btn-primary"
                     style={{ flex: 1 }}

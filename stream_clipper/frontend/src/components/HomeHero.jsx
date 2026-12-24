@@ -24,6 +24,7 @@ import {
   formatRelativeDate,
   resolvePalette,
 } from '../constants';
+import { apiUrl } from '../utils/api';
 
 export function HomeHero({
   url,
@@ -201,7 +202,7 @@ export function HomeHero({
                 exit={{ opacity: 0, y: -4 }}
                 className="video-preview-strip"
               >
-                {probed.thumbnail && <img src={probed.thumbnail} alt="" />}
+                {probed.thumbnail && <img src={apiUrl(probed.thumbnail)} alt="" />}
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div
                     style={{
@@ -705,7 +706,7 @@ export function HomeHero({
                 onClick={() => onOpenSession(s.id)}
               >
                 {s.preview_thumb ? (
-                  <img src={s.preview_thumb} alt="" className="recent-thumb" />
+                  <img src={apiUrl(s.preview_thumb)} alt="" className="recent-thumb" />
                 ) : (
                   <div
                     className="recent-thumb"

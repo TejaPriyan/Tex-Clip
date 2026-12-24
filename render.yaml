@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: tex-clip
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: TEXCLIP_PUBLIC
+        value: "1"
+      - key: TEXCLIP_NO_BROWSER
+        value: "1"

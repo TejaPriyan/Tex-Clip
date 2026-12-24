@@ -22,6 +22,7 @@ import {
   cleanClipTitle,
   resolvePalette,
 } from '../constants';
+import { apiUrl } from '../utils/api';
 
 export function ClipEditor({
   clip,
@@ -149,9 +150,9 @@ export function ClipEditor({
     }
   };
 
-  const videoSrc = `/files/${jobId}/${clip.file}${cacheBuster ? `?v=${cacheBuster}` : ''}`;
+  const videoSrc = apiUrl(`/files/${jobId}/${clip.file}${cacheBuster ? `?v=${cacheBuster}` : ''}`);
   const thumbSrc = clip.thumb
-    ? `/files/${jobId}/${clip.thumb}${cacheBuster ? `?v=${cacheBuster}` : ''}`
+    ? apiUrl(`/files/${jobId}/${clip.thumb}${cacheBuster ? `?v=${cacheBuster}` : ''}`)
     : undefined;
 
   // Live preview positioning calculation matching FFmpeg 1080x1920 layout
@@ -198,7 +199,7 @@ export function ClipEditor({
         </div>
 
         <a
-          href={`/files/${jobId}/${clip.file}?dl=1`}
+          href={apiUrl(`/files/${jobId}/${clip.file}?dl=1`)}
           download
           className="btn-primary"
           style={{ padding: '9px 16px', fontSize: 13.5 }}
@@ -857,7 +858,7 @@ export function ClipEditor({
             </button>
 
             <a
-              href={`/files/${jobId}/${clip.file}?dl=1`}
+              href={apiUrl(`/files/${jobId}/${clip.file}?dl=1`)}
               download
               className="btn-secondary"
             >

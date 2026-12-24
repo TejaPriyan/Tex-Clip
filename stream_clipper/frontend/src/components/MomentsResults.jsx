@@ -10,6 +10,7 @@ import {
   Archive,
 } from 'lucide-react';
 import { cleanClipTitle } from '../constants';
+import { apiUrl } from '../utils/api';
 
 export function MomentsResults({
   jobId,
@@ -68,7 +69,7 @@ export function MomentsResults({
 
           {isDone && jobId && (
             <a
-              href={`/files/${jobId}/all_clips.zip?dl=1`}
+              href={apiUrl(`/files/${jobId}/all_clips.zip?dl=1`)}
               download
               className="btn-primary"
               style={{ padding: '9px 16px', fontSize: 13.5 }}
@@ -83,8 +84,8 @@ export function MomentsResults({
       <div className="clips-grid">
         {sortedClips.map((clip, idx) => {
           const bust = cacheBusters[clip.file] ? `?v=${cacheBusters[clip.file]}` : '';
-          const videoSrc = `/files/${jobId}/${clip.file}${bust}`;
-          const thumbSrc = clip.thumb ? `/files/${jobId}/${clip.thumb}${bust}` : '';
+          const videoSrc = apiUrl(`/files/${jobId}/${clip.file}${bust}`);
+          const thumbSrc = clip.thumb ? apiUrl(`/files/${jobId}/${clip.thumb}${bust}`) : '';
           const title = cleanClipTitle(clip, idx);
           const timeRange = clip.source_end_time
             ? `${clip.source_time} – ${clip.source_end_time}`
@@ -180,7 +181,7 @@ export function MomentsResults({
                   )}
 
                   <a
-                    href={`/files/${jobId}/${clip.file}?dl=1`}
+                    href={apiUrl(`/files/${jobId}/${clip.file}?dl=1`)}
                     download
                     className="btn-primary"
                     style={{ padding: '8px 12px', fontSize: 13 }}

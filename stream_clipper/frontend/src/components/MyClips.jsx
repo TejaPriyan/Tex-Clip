@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Film, Play, Trash2, Plus, Sparkles } from 'lucide-react';
 import { formatRelativeDate } from '../constants';
+import { apiUrl } from '../utils/api';
 
 export function MyClips({ sessions = [], onOpenSession, onDeleteSession, onNewVideo }) {
   const [confirmId, setConfirmId] = useState('');
@@ -57,7 +58,7 @@ export function MyClips({ sessions = [], onOpenSession, onDeleteSession, onNewVi
             >
               <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => onOpenSession(s.id)}>
                 {s.preview_thumb ? (
-                  <img src={s.preview_thumb} alt={s.title} className="vault-thumb" />
+                  <img src={apiUrl(s.preview_thumb)} alt={s.title} className="vault-thumb" />
                 ) : (
                   <div
                     className="vault-thumb"
