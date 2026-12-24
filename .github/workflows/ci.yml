@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check Python syntax
+        run: python -m py_compile stream_clipper/app.py stream_clipper/clipper.py
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: stream_clipper/frontend/package-lock.json
+      - name: Build frontend
+        working-directory: stream_clipper/frontend
+        run: |
+          npm ci
+          npm run build
+          test -f ../web_dist/robots.txt
+          test -f ../web_dist/sitemap.xml
+          test -f ../web_dist/llms.txt

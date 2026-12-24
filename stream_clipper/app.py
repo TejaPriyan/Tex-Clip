@@ -59,6 +59,8 @@ mimetypes.add_type("image/svg+xml", ".svg")
 mimetypes.add_type("font/ttf", ".ttf")
 mimetypes.add_type("font/otf", ".otf")
 mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("text/plain", ".txt")
+mimetypes.add_type("application/xml", ".xml")
 
 
 def _get_shared_transcriber(model_name, log_fn):
@@ -380,6 +382,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         if cache_max_age > 0:
             self.send_header("Cache-Control", f"public, max-age={cache_max_age}")
         else:
@@ -462,7 +466,7 @@ class Handler(BaseHTTPRequestHandler):
             if ".." in rel or "\\" in rel:
                 return self._json({"error": "forbidden"}, 403)
             target = (BRANDING_DIR / rel).resolve()
-            if not str(target).startswith(str(BRANDING_DIR.resolve())):
+            if not target.is_relative_to(BRANDING_DIR.resolve()):
                 return self._json({"error": "forbidden"}, 403)
             return self._send_static_file(target, cache_max_age=3600)
 
@@ -488,7 +492,7 @@ class Handler(BaseHTTPRequestHandler):
             rel = unquote(p.lstrip("/"))
             if ".." not in rel:
                 candidate = (WEB_DIST / rel).resolve()
-                if str(candidate).startswith(str(WEB_DIST.resolve())) and candidate.is_file():
+                if candidate.is_relative_to(WEB_DIST.resolve()) and candidate.is_file():
                     max_age = 86400 if "/assets/" in p else 0
                     return self._send_static_file(candidate, cache_max_age=max_age)
             # SPA fallback

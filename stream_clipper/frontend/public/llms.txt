@@ -1,0 +1,16 @@
+# Tex Clip
+
+> AI-powered YouTube, Twitch, and local video clipping studio by Teja Priyan that turns long-form streams and recordings into 9:16 viral Shorts & Reels with Whisper word-level captions, smart face-cam framing, custom fonts, and live re-editing.
+
+## Live URLs
+- [Tex Clip Studio](https://texclip.vercel.app/)
+- [Source Code (GitHub)](https://github.com/TejaPriyan/Tex-Clip)
+
+## Core Features
+- **AI Highlight Clipping:** Analyzes YouTube/Twitch links or uploaded videos (MP4, MOV, MKV, WEBM) with Whisper transcription to extract high-energy vertical moments.
+- **Smart Layouts & Framing:** Automatic split-screen, picture-in-picture face-cam positioning, active-speaker tracking, and background gameplay stacking.
+- **Typography & Effects:** Word-level animated captions, custom `.ttf`/`.otf` font uploads, emoji pops, color grading, hook banners, BGM mixing, and non-destructive live clip re-editing.
+- **Tech Stack:** React 19 + Vite + Motion studio UI paired with a Python 3.12 + FFmpeg + Whisper + yt-dlp containerized backend.
+
+## Author
+- Teja Priyan — [GitHub](https://github.com/TejaPriyan)
